@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Turn a photo, voice note or WhatsApp forward about a government scheme into a verified checklist.">
+<title>Scheme Saathi — Verified Scheme Checklists</title>
+<meta name="theme-color" content="#172554">
+<link rel="stylesheet" href="/static/styles.css?v=0.8.0">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand brand-link" href="/">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+      </span>
+      <div>
+        <h1>Scheme Saathi</h1>
+        <p class="tag" data-i18n="tagline">Messy notice in, checked checklist out</p>
+      </div>
+    </a>
+
+    <div class="header-right">
+      <button type="button" id="menuToggle" class="menu-toggle" aria-expanded="false" aria-controls="primaryNav" aria-label="Open navigation menu">
+        <span></span><span></span><span></span>
+      </button>
+      <nav id="primaryNav" class="top-nav" aria-label="Primary">
+        <a class="nav-pill is-current" href="#dashboard" aria-current="page">Dashboard</a>
+        <a class="nav-pill" href="#schemeFinder">All schemes</a>
+        <a class="nav-pill" href="#assistant">AI assistant</a>
+        <a class="nav-pill" href="https://search.myscheme.gov.in/" target="_blank" rel="noopener noreferrer">myScheme portal ↗</a>
+        <a class="nav-pill" href="https://docs.myscheme.in/category/search-versioned-api" target="_blank" rel="noopener noreferrer">API guidance ↗</a>
+        <a class="nav-pill" href="/privacy#about">About</a>
+        <a class="nav-pill" href="/privacy">Privacy Policy</a>
+      </nav>
+      <div class="controls">
+        <label class="field-inline lang-label" for="lang">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span data-i18n="langLabel">Language</span>
+        </label>
+        <select id="lang" name="lang">
+          <option value="en" selected>English</option>
+          <option value="hi">हिन्दी</option>
+          <option value="ta">தமிழ்</option>
+          <option value="bn">বাংলা</option>
+          <option value="mr">मराठी</option>
+          <option value="te">తెలుగు</option>
+          <option value="kn">ಕನ್ನಡ</option>
+          <option value="gu">ગુજરાતી</option>
+        </select>
+        <button type="button" id="contrastBtn" class="btn ghost compact" aria-pressed="false" data-i18n="contrastBtn">High contrast</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="container">
+  <section id="dashboard" class="dashboard-intro" aria-labelledby="dashboard-title">
+    <div class="dashboard-copy"><span class="eyebrow">PUBLIC BENEFIT DISCOVERY</span><h2 id="dashboard-title">Find support that fits your life.</h2><p>Explore government schemes, understand official requirements, and check a notice before you act.</p></div>
+    <div class="trust-chip"><span class="trust-mark" aria-hidden="true">✓</span><span><strong>Official sources first</strong><small>Always confirm details on the linked government portal.</small></span></div>
+  </section>
+
+  <section id="schemeFinder" class="card finder-card" aria-labelledby="finder-title">
+      <div class="finder-heading"><div><span class="eyebrow">OFFICIAL SCHEME SEARCH</span><h2 id="finder-title">Find a government scheme</h2><p class="hint">Search the live myScheme catalogue, then select a result to add it to your Scheme Saathi page.</p></div><a class="directory-tag" href="https://search.myscheme.gov.in/search" target="_blank" rel="noopener noreferrer">Full official catalogue ↗</a></div>
+    <form id="schemeSearchForm" class="scheme-search">
+      <label class="sr-only" for="schemeSearch">Search official scheme names</label><span aria-hidden="true" class="search-glyph">⌕</span><input id="schemeSearch" type="search" maxlength="120" autocomplete="off" aria-autocomplete="list" aria-controls="schemeSuggestions" aria-expanded="false" placeholder="Search by scheme name, such as PM-KISAN"><button type="submit" class="btn primary">Search official schemes <span aria-hidden="true">→</span></button>
+    </form>
+    <div id="schemeSuggestions" class="scheme-suggestions" role="listbox" aria-label="Official scheme suggestions" hidden></div>
+    <p id="schemeSearchStatus" class="directory-note" role="status" aria-live="polite">Search results come from the official myScheme catalogue. The AI Assistant is optional and is not used for this search.</p>
+    <section id="schemeSelection" class="scheme-selection" aria-live="polite" hidden>
+      <div><span class="eyebrow">SELECTED SCHEME</span><h3 id="schemeSelectedName"></h3><p class="hint">This scheme has been added to your Scheme Saathi page.</p></div>
+      <a id="schemeSelectedLink" class="btn secondary" href="https://search.myscheme.gov.in/search" target="_blank" rel="noopener noreferrer">View on official myScheme ↗</a>
+      <button id="schemeClearSelection" class="btn secondary" type="button">Choose another</button>
+    </section>
+  </section>
+
+  <section id="assistant" class="card assistant-card" aria-labelledby="assistant-title">
+    <div class="assistant-intro"><span class="assistant-icon" aria-hidden="true">✦</span><div><span class="eyebrow">SCHEME SAATHI ASSISTANT</span><h2 id="assistant-title">Tell us what you need help with</h2><p class="hint">Ask about a benefit, eligibility, a confusing notice, or which official scheme portal to check.</p></div><span id="assistantMode" class="assistant-mode">Checking availability…</span></div>
+    <form id="assistantForm" class="assistant-form"><label class="sr-only" for="assistantQuestion">Your question</label><textarea id="assistantQuestion" rows="2" maxlength="1200" placeholder="For example: I am a student in Rajasthan looking for a scholarship. Where should I check?" required></textarea><div class="assistant-submit"><small>Do not enter Aadhaar, bank details, or other sensitive personal information.</small><button type="submit" id="assistantSend" class="btn primary">Ask assistant <span aria-hidden="true">→</span></button></div><label class="assistant-consent" for="assistantConsent"><input id="assistantConsent" type="checkbox"> I agree to send this question to Google Gemini for an answer.</label></form>
+    <div id="assistantStatus" class="assistant-status" role="status" aria-live="polite"></div><div id="assistantAnswer" class="assistant-answer" hidden></div>
+  </section>
+
+  <section id="checkNotice" class="card hero-card" aria-labelledby="input-h">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Step 1 · Input</span>
+        <h2 id="input-h" data-i18n="step1Title">1. Give me what you have</h2>
+        <p class="hint" data-i18n="step1Hint">A photo of a notice, a voice note, or a forwarded message. Your input is processed in memory and is not saved by Scheme Saathi.</p>
+      </div>
+    </div>
+
+    <div class="input-workspace">
+    <div class="tabs" role="tablist" aria-label="Input type">
+      <button role="tab" id="tab-photo" aria-controls="panel-photo" aria-selected="true" class="tab is-active">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/></svg>
+        <span data-i18n="tabPhoto">Photo</span>
+      </button>
+      <button role="tab" id="tab-voice" aria-controls="panel-voice" aria-selected="false" class="tab" tabindex="-1">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        <span data-i18n="tabVoice">Voice</span>
+      </button>
+      <button role="tab" id="tab-text" aria-controls="panel-text" aria-selected="false" class="tab" tabindex="-1">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+        <span data-i18n="tabText">Paste text</span>
+      </button>
+    </div>
+
+    <div id="panel-photo" role="tabpanel" aria-labelledby="tab-photo" class="panel">
+      <label class="drop upload-box" id="photoDrop" for="photoInput">
+        <span class="upload-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </span>
+        <span class="drop-title" data-i18n="dropTitle">Take a photo or choose a file</span>
+        <span class="drop-sub" data-i18n="dropSub">Drag &amp; drop or tap · JPEG, PNG, WebP, HEIC or PDF (photos resized automatically)</span>
+      </label>
+      <input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif,application/pdf" capture="environment">
+      <p id="photoName" class="filename" aria-live="polite"></p>
+    </div>
+
+    <div id="panel-voice" role="tabpanel" aria-labelledby="tab-voice" class="panel" hidden>
+      <div class="voice-box">
+        <div class="record-row">
+          <button type="button" id="recordBtn" class="btn secondary">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="6"/></svg>
+            <span data-i18n="recordBtn">Start recording</span>
+          </button>
+          <span id="recordStatus" class="filename" aria-live="polite">Not recording</span>
+        </div>
+        <label class="field-inline" for="voiceInput" data-i18n="voiceUploadLabel">Or upload a voice note</label>
+        <input id="voiceInput" type="file" accept="audio/*">
+        <p id="voiceName" class="filename" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div id="panel-text" role="tabpanel" aria-labelledby="tab-text" class="panel" hidden>
+      <label class="field-inline" for="textInput" data-i18n="textLabel">Paste the message</label>
+      <textarea id="textInput" rows="6" maxlength="8000" placeholder="Paste the WhatsApp forward, SMS or notice text here..."></textarea>
+    </div>
+
+    <div class="consent-box">
+      <p>Your selected file, recording or message will be sent to Google Gemini for analysis when you continue. Scheme Saathi does not save the original upload. Avoid sending Aadhaar numbers, bank details, OTPs or other sensitive information. Read the <a href="/privacy#privacy">privacy and Google data-use notice</a>.</p>
+      <label for="analysisConsent"><input id="analysisConsent" type="checkbox"> I agree to send this input to Google Gemini for this check.</label>
+    </div>
+    <div class="actions-row">
+      <button type="button" id="analyseBtn" class="btn primary">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span data-i18n="analyseBtn">Check this scheme</span>
+      </button>
+      <button type="button" id="resetBtn" class="btn ghost" data-i18n="resetBtn">Clear</button>
+    </div>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section id="result" class="card result-card" aria-labelledby="result-h" hidden>
+    <span class="eyebrow">Step 2 · Verification Report</span>
+    <h2 id="result-h" data-i18n="step2Title">2. What I read, and what I could check</h2>
+    <p id="mockNotice" class="mock-notice" data-i18n="mockNotice" hidden></p>
+    <div id="decision" class="decision" aria-live="polite"></div>
+
+    <div id="verifySummary" class="verify-summary" hidden>
+      <div class="verify-stats">
+        <span id="verifyPctLabel" class="verify-pct"></span>
+        <div id="verifyPills" class="verify-pills"></div>
+      </div>
+      <div class="progress-track" role="progressbar" aria-label="Claims matched to the supplied notice" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="verifyProgress">
+        <div class="progress-fill" id="verifyProgressFill"></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <h3 id="schemeName" class="scheme"></h3>
+        <p id="summary" class="summary"></p>
+      </div>
+      <div class="speak">
+        <button type="button" id="speakBtn" class="btn secondary" aria-describedby="speakHelp">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <span data-i18n="speakBtn">Read aloud</span>
+        </button>
+        <button type="button" id="printBtn" class="btn secondary">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <span data-i18n="printBtn">Print checklist</span>
+        </button>
+        <span id="speakHelp" class="sr-only">Reads the checklist out loud in the chosen language</span>
+      </div>
+    </div>
+    <p id="voiceSupportMsg" class="hint" aria-live="polite" hidden></p>
+
+    <h3 data-i18n="checklistHeading">Checklist</h3>
+    <ul id="checks" class="checks"></ul>
+
+    <div id="confirmBlock" class="confirm" hidden>
+      <h3 data-i18n="confirmTitle">3. Confirm these yourself</h3>
+      <p class="hint" data-i18n="confirmHint">These items could not be matched to your input. Tick each one only after you have seen it in the original notice or heard it from the office.</p>
+      <ul id="confirmList" class="confirm-list"></ul>
+      <p class="confirm-disclosure" data-i18n="confirmDisclosure">Tick only after you personally confirm the detail. This records your confirmation; it does not mean Scheme Saathi independently verified it.</p>
+    </div>
+
+    <h3 id="next-h" data-i18n="nextTitle">Next steps</h3>
+    <div id="nextSteps" class="next"></div>
+
+    <details class="source">
+      <summary data-i18n="sourceSummary">Show the text I read from your input</summary>
+      <pre id="sourceText"></pre>
+    </details>
+    <p class="meta" id="meta"></p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <strong>Scheme Saathi</strong>
+      <p>Scheme Saathi gives information, not a government decision. Always confirm at the office or portal named in your notice.</p>
+      <p class="stamp">Build <span id="stamp">0.3.0 · 2026-12-09 22:50 IST</span></p>
+    </div>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/privacy#about">About</a>
+      <a href="/privacy" data-i18n="privacyLink">Privacy Policy</a>
+      <a href="/privacy#contact">Contact</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="/static/app.js?v=1.2.0"></script>
+</body>
+</html>
