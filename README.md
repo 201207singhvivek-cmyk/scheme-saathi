@@ -269,3 +269,5 @@ photos and garbled voice notes.
 3. Voice output through a real TTS in all 22 scheduled languages, not just browser speech.
 4. WhatsApp/SMS front door for users without a smartphone browser.
 5. Golden set of 30 real notices with a labelled expected output, run in CI on every prompt change.
+# scheme-saathi
+using the gemini and codex i have maked this project
