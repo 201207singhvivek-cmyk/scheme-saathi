@@ -20,9 +20,12 @@ GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 # search separate avoids Gemini Search grounding's independent quota.
 TAVILY_API_KEY = os.getenv("TAVILY_API_KEY", "").strip()
 
-# Official myScheme autocomplete is available through the API Setu integration.
-# Credentials and the subscribed endpoint must be supplied by the API consumer.
-MYSCHEME_AUTOCOMPLETE_URL = os.getenv("MYSCHEME_AUTOCOMPLETE_URL", "").strip()
+# Default to the direct GET endpoint used by the official myScheme search page.
+# A custom API Setu subscription can still override this endpoint below.
+MYSCHEME_AUTOCOMPLETE_URL = os.getenv(
+    "MYSCHEME_AUTOCOMPLETE_URL",
+    "https://search.myscheme.gov.in/api/apisetu/search/schemes",
+).strip() or "https://search.myscheme.gov.in/api/apisetu/search/schemes"
 MYSCHEME_CLIENT_ID = os.getenv("MYSCHEME_CLIENT_ID", "").strip()
 MYSCHEME_API_KEY = os.getenv("MYSCHEME_API_KEY", "").strip()
 

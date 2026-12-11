@@ -134,11 +134,11 @@ def scheme_autocomplete(
         raise HTTPException(status_code=429, detail="Too many searches. Please wait a minute.")
     language = lang if lang in LANG_NAMES else "en"
     try:
-        schemes = myscheme_client.autocomplete(q.strip(), language=language, limit=8)
+        schemes = myscheme_client.autocomplete(q.strip(), language=language, limit=10)
     except myscheme_client.CatalogueNotConfigured as exc:
         raise HTTPException(
             status_code=503,
-            detail="Official scheme search is not configured. Add the myScheme API Setu endpoint, client ID, and API key to the server environment.",
+            detail="Official scheme search is not configured. Set MYSCHEME_AUTOCOMPLETE_URL and, for a subscribed API Setu endpoint, its client ID and API key.",
         ) from exc
     except myscheme_client.CatalogueUnavailable as exc:
         _log_event("WARNING", "myscheme_search_unavailable", request_id=getattr(request.state, "request_id", "unknown"))

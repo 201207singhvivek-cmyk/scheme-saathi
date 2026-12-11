@@ -1,4 +1,4 @@
-"""Server-side adapter for the official myScheme autocomplete API (API Setu)."""
+"""Server-side adapter for the search endpoint used by the official myScheme site."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from . import config
 
 
 class CatalogueNotConfigured(RuntimeError):
-    """Raised when API Setu credentials or the subscribed endpoint are missing."""
+    """Raised when a custom subscribed API Setu endpoint has no credentials."""
 
 
 class CatalogueUnavailable(RuntimeError):
@@ -81,11 +81,14 @@ def _official_url(record) -> str:
     return "https://search.myscheme.gov.in/search"
 
 
-def normalize_suggestions(payload, limit: int = 8) -> list[dict[str, str]]:
+def normalize_suggestions(payload, limit: int = 10) -> list[dict[str, str]]:
     """Return safe, display-ready names and official links from API responses."""
     root = payload
-    if isinstance(root, dict) and "data" in root:
-        root = root["data"]
+    if isinstance(root, dict) and isinstance(root.get("data"), dict):
+        data = root["data"]
+        # The live response includes facets with many `label` fields. Only
+        # scheme records belong in the suggestion list.
+        root = data["results"] if isinstance(data.get("results"), list) else data
     normalized: list[dict[str, str]] = []
     seen: set[str] = set()
     name_keys = {"schemename", "scheme_name", "name", "title", "label", "suggestion"}
@@ -103,26 +106,52 @@ def normalize_suggestions(payload, limit: int = 8) -> list[dict[str, str]]:
     return normalized
 
 
-def autocomplete(query: str, language: str = "en", limit: int = 8) -> list[dict[str, str]]:
+def autocomplete(query: str, language: str = "en", limit: int = 10) -> list[dict[str, str]]:
     endpoint = config.MYSCHEME_AUTOCOMPLETE_URL
     client_id = config.MYSCHEME_CLIENT_ID
     api_key = config.MYSCHEME_API_KEY
-    if not endpoint or not client_id or not api_key:
+    if not endpoint:
         raise CatalogueNotConfigured
 
     parsed = urlparse(endpoint)
     if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
         raise CatalogueNotConfigured
+    is_site_search = (
+        parsed.hostname.lower() == "search.myscheme.gov.in"
+        and parsed.path.rstrip("/") == "/api/apisetu/search/schemes"
+    )
+    if not is_site_search and (not client_id or not api_key):
+        raise CatalogueNotConfigured
+
     params = dict(parse_qsl(parsed.query, keep_blank_values=True))
-    params.update({"suggest": query, "size": str(max(1, min(limit, 12))), "lang": language})
+    if is_site_search:
+        params.update({
+            "lang": language,
+            "q": "[]",
+            "keyword": query,
+            "sort": "",
+            "from": "0",
+            "size": str(max(1, min(limit, 10))),
+        })
+    else:
+        params.update({"suggest": query, "size": str(max(1, min(limit, 12))), "lang": language})
     request_url = urlunparse(parsed._replace(query=urlencode(params)))
-    request = Request(
-        request_url,
-        headers={
-            "Accept": "application/json",
+    headers = {"Accept": "application/json, text/plain, */*"}
+    if is_site_search:
+        # The site rejects urllib's default user agent. This Chrome UA worked
+        # for the direct GET; no browser cookies are sent.
+        headers["User-Agent"] = (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+            "(KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+        )
+    else:
+        headers.update({
             "X-APISETU-CLIENTID": client_id,
             "X-APISETU-APIKEY": api_key,
-        },
+        })
+    request = Request(
+        request_url,
+        headers=headers,
         method="GET",
     )
     try:

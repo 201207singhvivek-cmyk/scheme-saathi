@@ -101,10 +101,13 @@ SAATHI_MOCK=1 uvicorn app.main:app --reload --port 8080
 
 ### Official scheme search
 
-The scheme finder uses the official myScheme autocomplete service through API Setu. It
-requires a subscribed API Setu endpoint and server-side credentials; the Gemini key is not
-used for catalogue search. Add these values to the project-root `.env` file (keep them
-private and never put them in frontend code):
+The scheme finder calls the search endpoint used by the official myScheme website directly;
+it does not use Gemini or Tavily. The default endpoint is
+`https://search.myscheme.gov.in/api/apisetu/search/schemes`. It uses a Chrome user-agent
+because the site rejects urllib's default user-agent, and sends no browser cookies.
+`MYSCHEME_AUTOCOMPLETE_URL` can override the endpoint if myScheme changes it. For a
+separately subscribed API Setu endpoint, add its server-side credentials to the project-root
+`.env` file (keep them private and never put them in frontend code):
 
 ```dotenv
 MYSCHEME_AUTOCOMPLETE_URL=https://<your-subscribed-endpoint>
@@ -112,10 +115,9 @@ MYSCHEME_CLIENT_ID=<your-api-setu-client-id>
 MYSCHEME_API_KEY=<your-api-setu-api-key>
 ```
 
-Restart the server after setting them. Without API Setu access, the finder displays a
-configuration message and links to the official catalogue; it does not fabricate scheme
-results. Selecting a result displays its official name in Scheme Saathi. The AI assistant
-is a separate optional feature and is not called by catalogue search.
+Restart the server after setting them. Selecting a result displays its official name in
+Scheme Saathi and links to its myScheme page when the result includes a scheme slug. The AI
+assistant is a separate optional feature and is not called by catalogue search.
 
 With real Gemini in Windows PowerShell (configure the key in the server environment first):
 
