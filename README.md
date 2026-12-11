@@ -160,6 +160,14 @@ gcloud run deploy scheme-saathi --source . --region asia-south1 \
 Flash models regularly — if you get a 404, check the current model list and change the env
 var, not the code.
 
+The assistant enables Gemini Google Search grounding on every request so it can return
+government source links. Grounding has limits separate from ordinary text generation. If a
+basic Gemini request succeeds but `/api/assistant` returns `429`, check that the deployed
+`GEMINI_API_KEY` belongs to the intended AI Studio project, then review that project's model
+and Search grounding limits and billing. Google Search grounding for Gemini 3 models may
+require a paid-tier project. The assistant cannot return its verified-source response when
+grounding is unavailable.
+
 ---
 
 ## API
@@ -174,7 +182,8 @@ var, not the code.
 | `POST /api/report` | `{claim_id, reason}` — aggregate-only error feedback (allowlisted reason codes, no free text). |
 
 Errors are honest: `400` no/invalid input, `413` text too long, `415` unsupported/oversized file,
-`429` rate limited or daily cap reached, `502` upstream Gemini failure with status, `503` maintenance kill switch active.
+`429` rate limited or quota reached, `502` upstream Gemini failure, `503` maintenance kill switch active.
+For assistant `429` errors, the response points to the deployed project and Search grounding limits.
 
 ---
 

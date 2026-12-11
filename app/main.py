@@ -210,7 +210,13 @@ async def scheme_assistant(body: AssistantQuestion, request: Request):
         if upstream_status == 429:
             raise HTTPException(
                 status_code=429,
-                detail="Gemini is temporarily rate-limited or its current quota is exhausted. Check Google AI Studio quota and billing, or wait for the limit to reset, then try again.",
+                detail=(
+                    "Gemini rejected this request with HTTP 429. This assistant enables Google Search grounding, "
+                    "which has a separate quota from text generation and may require a paid-tier project. "
+                    "Check that Render's GEMINI_API_KEY belongs to the intended AI Studio project, then check "
+                    "that project's model limits, Search grounding limits, and billing. A successful test without "
+                    "Google Search does not confirm grounding access."
+                ),
             ) from exc
         if upstream_status in (401, 403):
             raise HTTPException(status_code=503, detail=detail) from exc
