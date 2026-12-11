@@ -3,6 +3,7 @@ uvicorn[standard]==0.44.0
 python-multipart==0.0.20
 pydantic==2.14.4
 google-genai==3.8.0
+tavily-python==0.8.5
 
 # tests only
 pytest==9.2.0

@@ -40,7 +40,7 @@
 
   <section id="privacy" class="card">
     <h2>Privacy Policy &amp; Data Notice</h2>
-    <p>When you choose to analyse a photo, PDF, voice recording, pasted message or assistant question, Scheme Saathi sends that input to the Google Gemini API for processing. A consent checkbox is required before each kind of request. Scheme Saathi handles original upload bytes in memory and does not save the uploaded file or pasted source text to disk or a database.</p>
+    <p>When you choose to analyse a photo, PDF, voice recording or pasted message, Scheme Saathi sends that input to the Google Gemini API for processing. When you ask the scheme-finding assistant a question, it sends the question to Tavily Search to find government web pages, then sends the question and selected page excerpts to Google Gemini to prepare an answer. A consent checkbox is required before each kind of request. Scheme Saathi handles original upload bytes in memory and does not save the uploaded file or pasted source text to disk or a database.</p>
 
     <h3>What is not stored</h3>
     <ul>
@@ -51,6 +51,9 @@
 
     <h3>Google Gemini data use</h3>
     <p>Your content is sent to Google for the requested AI processing. Google’s handling depends on the Gemini API account tier and current terms; Google documents that free-tier content may be used to improve products, while paid-tier content is not used for that purpose. Please review <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener noreferrer">Google’s current Gemini API data-use and pricing details</a> before sending personal information. Scheme Saathi recommends that you do not send sensitive identifiers.</p>
+
+    <h3>Tavily Search data use</h3>
+    <p>Assistant questions are also sent to Tavily to search public government web pages. Scheme Saathi redacts Aadhaar numbers, phone numbers, email addresses, and long account-number patterns from that search query, but this is not a guarantee that every sensitive detail is removed. Review <a href="https://www.tavily.com/privacy" target="_blank" rel="noopener noreferrer">Tavily’s privacy policy</a>. Do not enter government ID numbers, bank details, passwords, or OTPs.</p>
 
     <h3>Before you upload</h3>
     <p>Crop or cover personal details such as your Aadhaar number, bank account number, or phone number before photographing a notice whenever possible.</p>

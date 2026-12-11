@@ -16,6 +16,10 @@ STATIC_DIR = ROOT_DIR / "static"
 # before you ship, model IDs are retired regularly.
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
+# Tavily supplies government-site search results for the assistant. Keeping
+# search separate avoids Gemini Search grounding's independent quota.
+TAVILY_API_KEY = os.getenv("TAVILY_API_KEY", "").strip()
+
 # Official myScheme autocomplete is available through the API Setu integration.
 # Credentials and the subscribed endpoint must be supplied by the API consumer.
 MYSCHEME_AUTOCOMPLETE_URL = os.getenv("MYSCHEME_AUTOCOMPLETE_URL", "").strip()

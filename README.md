@@ -156,17 +156,20 @@ gcloud run deploy scheme-saathi --source . --region asia-south1 \
   --update-env-vars GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
+The Render deployment also needs `TAVILY_API_KEY` in the service's Environment settings.
+Keep it as a secret environment variable; do not add the key to the repository.
+
 **Model id:** set once in `app/config.py` and overridable with `GEMINI_MODEL`. Google retires
 Flash models regularly — if you get a 404, check the current model list and change the env
 var, not the code.
 
-The assistant enables Gemini Google Search grounding on every request so it can return
-government source links. Grounding has limits separate from ordinary text generation. If a
-basic Gemini request succeeds but `/api/assistant` returns `429`, check that the deployed
-`GEMINI_API_KEY` belongs to the intended AI Studio project, then review that project's model
-and Search grounding limits and billing. Google Search grounding for Gemini 3 models may
-require a paid-tier project. The assistant cannot return its verified-source response when
-grounding is unavailable.
+The scheme-finding assistant uses Tavily Search to find Indian government source pages, then
+passes those excerpts to Gemini for an answer. This avoids Gemini Search grounding's separate
+quota. Set `TAVILY_API_KEY` in the server environment; Tavily's free plan currently includes
+1,000 credits per month, and a basic search uses one credit. The assistant only returns HTTPS
+source links whose host is `gov.in` or a subdomain of `gov.in`. If `/api/assistant` returns
+`429`, check the relevant Gemini model quota or Tavily usage limit in the matching provider
+dashboard.
 
 ---
 

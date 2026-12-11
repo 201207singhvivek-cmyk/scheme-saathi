@@ -523,7 +523,9 @@
       var res = await fetch("/api/analyze", { method: "POST", body: body });
       var data = await res.json().catch(function () { return {}; });
       if (!res.ok) throw new Error(data.detail || ("Server error " + res.status));
-      if (data.meta && data.meta.live_ai) updateLiveMode(true);
+      if (data.meta && data.meta.live_ai && currentHealth) {
+        updateLiveMode(!!currentHealth.assistant_ready, currentHealth);
+      }
       state.sessionId = data.session_id;
       state.report = data.report;
       state.extraction = data.extraction;
@@ -962,16 +964,16 @@
     if (schemeSuggestions && schemeSearchForm && !schemeSearchForm.contains(event.target) && !schemeSuggestions.contains(event.target)) hideSchemeSuggestions();
   });
   fetch("/api/health").then(function (r) { return r.json(); }).then(function (h) {
-    updateLiveMode(!!h.live_ai, h);
+    updateLiveMode(!!h.assistant_ready, h);
   }).catch(function () { updateLiveMode(false); });
 
   function updateLiveMode(live, health) {
     if (!assistantMode) return;
     if (health) currentHealth = health;
     health = health || currentHealth;
-    assistantMode.textContent = live ? "Live AI Mode" : (health && health.mock ? "Offline demo" : (health && health.gemini_configured ? "Connection unavailable" : "Setup required"));
+    assistantMode.textContent = live ? "Live AI Mode" : (health && health.mock ? "Offline demo" : (health && !health.tavily_configured ? "Search setup required" : (health && health.gemini_configured ? "Connection unavailable" : "Setup required")));
     assistantMode.classList.toggle("is-ready", !!live);
-    assistantMode.title = live ? "Gemini model connection verified" : "Live AI Mode appears after Gemini connectivity is verified";
+    assistantMode.title = live ? "Gemini and Tavily Search are configured" : "The assistant requires Gemini and Tavily Search configuration";
   }
 
   if (assistantForm) assistantForm.addEventListener("submit", async function (event) {
