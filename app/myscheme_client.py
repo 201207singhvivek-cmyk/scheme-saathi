@@ -88,7 +88,13 @@ def normalize_suggestions(payload, limit: int = 10) -> list[dict[str, str]]:
         data = root["data"]
         # The live response includes facets with many `label` fields. Only
         # scheme records belong in the suggestion list.
-        root = data["results"] if isinstance(data.get("results"), list) else data
+        hits = data.get("hits")
+        if isinstance(hits, dict) and isinstance(hits.get("items"), list):
+            root = hits["items"]
+        elif isinstance(data.get("results"), list):
+            root = data["results"]
+        else:
+            root = data
     normalized: list[dict[str, str]] = []
     seen: set[str] = set()
     name_keys = {"schemename", "scheme_name", "name", "title", "label", "suggestion"}
