@@ -79,11 +79,15 @@ def search_official_sources(query: str, limit: int = 8) -> list[dict[str, str]]:
             continue
         seen.add(url)
         host = urlparse(url).hostname or "gov.in"
-        normalized.append({
+        source = {
             "title": str(title or host)[:240],
             "url": url,
             "content": content.strip()[:1800],
-        })
+        }
+        published_date = item.get("published_date")
+        if isinstance(published_date, str) and published_date.strip():
+            source["published_date"] = published_date.strip()[:40]
+        normalized.append(source)
         if len(normalized) >= max(1, min(limit, 8)):
             break
     return normalized

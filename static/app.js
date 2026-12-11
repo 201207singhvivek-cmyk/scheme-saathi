@@ -12,9 +12,12 @@
     report: null,
     extraction: null,
     acknowledged: new Set(),
+    acknowledging: false,
     recorder: null,
     chunks: [],
-    busy: false
+    busy: false,
+    speaking: false,
+    activeUtterance: null
   };
 
   var SPEECH_LANG = {
@@ -44,6 +47,7 @@
       resetBtn: "Clear",
       step2Title: "2. What I read, and what I could check",
       speakBtn: "Read aloud",
+      stopSpeakBtn: "Stop",
       printBtn: "Print checklist",
       checklistHeading: "Checklist",
       confirmTitle: "3. Confirm these yourself",
@@ -71,6 +75,7 @@
       resetBtn: "साफ़ करें",
       step2Title: "2. जो पढ़ा गया और जो जाँचा जा सका",
       speakBtn: "बोलकर सुनाएँ",
+      stopSpeakBtn: "रोकें",
       printBtn: "सूची प्रिंट करें",
       checklistHeading: "दस्तावेज़ व शर्तें",
       confirmTitle: "3. इन्हें स्वयं जाँचें",
@@ -96,6 +101,7 @@
       resetBtn: "அழி",
       step2Title: "2. படித்ததும் சரிபார்த்ததும்",
       speakBtn: "சத்தமாக படி",
+      stopSpeakBtn: "நிறுத்து",
       printBtn: "பட்டியலை அச்சிடு",
       checklistHeading: "சரிபார்ப்பு பட்டியல்",
       confirmTitle: "3. நீங்களே உறுதிப்படுத்தவும்",
@@ -121,6 +127,7 @@
       resetBtn: "পরিষ্কার করুন",
       step2Title: "2. যা পড়া হয়েছে ও যাচাই হয়েছে",
       speakBtn: "পড়ে শোনান",
+      stopSpeakBtn: "থামুন",
       printBtn: "তালিকা প্রিন্ট করুন",
       checklistHeading: "যাচাই তালিকা",
       confirmTitle: "3. নিজে যাচাই করুন",
@@ -146,6 +153,7 @@
       resetBtn: "पुसा",
       step2Title: "2. वाचलेला व तपासलेला तपशील",
       speakBtn: "वाचून दाखवा",
+      stopSpeakBtn: "थांबवा",
       printBtn: "यादी प्रिंट करा",
       checklistHeading: "तपासणी यादी",
       confirmTitle: "3. हे स्वतः तपासा",
@@ -171,6 +179,7 @@
       resetBtn: "శుభ్రం చేయి",
       step2Title: "2. చదివినది మరియు సరిచూసినది",
       speakBtn: "చదివి వినిపించు",
+      stopSpeakBtn: "ఆపు",
       printBtn: "జాబితాను ప్రింట్ చేయి",
       checklistHeading: "తనిఖీ జాబితా",
       confirmTitle: "3. మీరే నిర్ధారించండి",
@@ -196,6 +205,7 @@
       resetBtn: "ತೆರವುಗೊಳಿಸಿ",
       step2Title: "2. ಓದಿದ್ದು ಮತ್ತು ಪರಿಶೀಲಿಸಿದ್ದು",
       speakBtn: "ಓದಿ ಹೇಳು",
+      stopSpeakBtn: "ನಿಲ್ಲಿಸಿ",
       printBtn: "ಪಟ್ಟಿ ಮುದ್ರಿಸಿ",
       checklistHeading: "ಪರಿಶೀಲನಾ ಪಟ್ಟಿ",
       confirmTitle: "3. ನೀವೇ ದೃಢೀಕರಿಸಿ",
@@ -221,6 +231,7 @@
       resetBtn: "સાફ કરો",
       step2Title: "2. શું વાંચ્યું અને શું તપાસ્યું",
       speakBtn: "વાંચી સંભળાવો",
+      stopSpeakBtn: "બંધ કરો",
       printBtn: "યાદી પ્રિન્ટ કરો",
       checklistHeading: "તપાસ યાદી",
       confirmTitle: "3. જાતે ખાતરી કરો",
@@ -255,6 +266,7 @@
       var key = nodes[i].getAttribute("data-i18n");
       if (dict[key] || I18N.en[key]) nodes[i].textContent = dict[key] || I18N.en[key];
     }
+    updateSpeakButton();
     checkVoiceSupport();
   }
 
@@ -504,7 +516,8 @@
   }
 
   async function analyse() {
-    if (state.busy) return;
+    if (state.busy || state.acknowledging) return;
+    stopSpeech();
     if (state.resizePromise) {
       await state.resizePromise;
     }
@@ -711,8 +724,13 @@
   }
 
   async function onAcknowledge(box) {
+    if (state.acknowledging) return;
+    var previous = new Set(state.acknowledged);
     if (box.checked) state.acknowledged.add(box.value);
     else state.acknowledged.delete(box.value);
+    state.acknowledging = true;
+    $("analyseBtn").disabled = true;
+    syncConfirmInputs();
     try {
       var res = await fetch("/api/acknowledge", {
         method: "POST",
@@ -721,12 +739,23 @@
       });
       var data = await res.json().catch(function () { return {}; });
       if (!res.ok) throw new Error(data.detail || ("Server error " + res.status));
+      if (Array.isArray(data.acknowledged)) state.acknowledged = new Set(data.acknowledged);
       renderActions(data.actions);
     } catch (err) {
       setStatus(err.message, true);
-      box.checked = !box.checked;
-      if (box.checked) state.acknowledged.add(box.value);
-      else state.acknowledged.delete(box.value);
+      state.acknowledged = previous;
+    } finally {
+      state.acknowledging = false;
+      $("analyseBtn").disabled = state.busy;
+      syncConfirmInputs();
+    }
+  }
+
+  function syncConfirmInputs() {
+    var boxes = $("confirmList").querySelectorAll('input[type="checkbox"]');
+    for (var i = 0; i < boxes.length; i++) {
+      boxes[i].checked = state.acknowledged.has(boxes[i].value);
+      boxes[i].disabled = state.acknowledging;
     }
   }
 
@@ -770,8 +799,27 @@
     window.speechSynthesis.onvoiceschanged = checkVoiceSupport;
   }
 
+  function updateSpeakButton() {
+    var button = $("speakBtn");
+    var label = button.querySelector("[data-i18n='speakBtn']");
+    var dict = I18N[$("lang").value] || I18N.en;
+    if (label) label.textContent = state.speaking ? (dict.stopSpeakBtn || I18N.en.stopSpeakBtn) : (dict.speakBtn || I18N.en.speakBtn);
+    button.setAttribute("aria-pressed", state.speaking ? "true" : "false");
+  }
+
+  function stopSpeech() {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    state.activeUtterance = null;
+    state.speaking = false;
+    updateSpeakButton();
+  }
+
   function speak() {
     if (!("speechSynthesis" in window)) { setStatus("This browser cannot read aloud.", true); return; }
+    if (state.speaking || window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+      stopSpeech();
+      return;
+    }
     var lang = $("lang").value;
     var info = findVoiceForLang(lang);
     if (info.known && !info.voice) {
@@ -780,7 +828,6 @@
       setStatus(msg, true);
       return;
     }
-    window.speechSynthesis.cancel();
     if (!state.report) return;
     var ex = state.extraction;
     var labels = currentLabels();
@@ -793,15 +840,30 @@
     utter.lang = SPEECH_LANG[lang] || "en-IN";
     if (info.voice) utter.voice = info.voice;
     utter.rate = 0.95;
-    window.speechSynthesis.speak(utter);
+    utter.onend = function () {
+      if (state.activeUtterance === utter) stopSpeech();
+    };
+    utter.onerror = function () {
+      if (state.activeUtterance === utter) stopSpeech();
+    };
+    state.activeUtterance = utter;
+    state.speaking = true;
+    updateSpeakButton();
+    try {
+      window.speechSynthesis.speak(utter);
+    } catch (err) {
+      stopSpeech();
+      setStatus("This browser could not start Read aloud.", true);
+    }
   }
 
   /* ---------- wire up ---------- */
-  $("lang").addEventListener("change", applyI18n);
+  $("lang").addEventListener("change", function () { stopSpeech(); applyI18n(); });
   $("analyseBtn").addEventListener("click", analyse);
   $("speakBtn").addEventListener("click", speak);
   $("printBtn").addEventListener("click", function () { window.print(); });
   $("resetBtn").addEventListener("click", function () {
+    stopSpeech();
     state.file = null;
     state.resizePromise = null;
     state.sessionId = null;
@@ -1004,11 +1066,11 @@
         var heading = el("strong", "assistant-source-heading", "Official sources");
         assistantAnswer.appendChild(heading);
         var links = el("ul", "assistant-sources");
-        payload.sources.forEach(function (source) {
+        payload.sources.forEach(function (source, index) {
           try {
             var url = new URL(source.url);
             if (url.protocol !== "https:" || !/(^|\\.)gov\\.in$/.test(url.hostname)) return;
-            var item = el("li"); var link = el("a", null, source.title || url.hostname);
+            var item = el("li"); var link = el("a", null, "[" + (index + 1) + "] " + (source.title || url.hostname));
             link.href = url.href; link.target = "_blank"; link.rel = "noopener noreferrer";
             item.appendChild(link); links.appendChild(item);
           } catch (e) {}
